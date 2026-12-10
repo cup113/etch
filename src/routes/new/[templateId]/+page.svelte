@@ -1,5 +1,5 @@
 <script lang="ts">
-	// 开刻：石板名（可选）→ 选变体 → 按座位序加玩家（combobox，名册联想/显式新建）→ 开刻进板面。
+	// 开刻：石板名（可选）→ 按座位序加玩家（combobox，名册联想/显式新建）→ 选变体 → 开刻进板面。
 	// 变体区只放结论式标签；机理与例子收在信息图标里（InfoHint）。
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -159,6 +159,48 @@
 	/>
 </section>
 
+<section class="mb-6">
+	<h2 class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">
+		{t('players')}（{picked.length}/{template.maxPlayers}）
+	</h2>
+	<PlayerCombobox
+		placeholder={t('playerPlaceholder')}
+		onpick={(name) => void onpick(name)}
+		disabled={full}
+	/>
+	<p class="mt-2 text-xs text-stone-400">
+		{template.teams ? t('seatTeamsHint') : t('seatHint')}
+	</p>
+
+	<ol class="mt-3 space-y-2">
+		{#each picked as p, seat (p.id)}
+			<li
+				class="flex items-center justify-between rounded-md border border-stone-300 bg-stone-50 px-3 py-2"
+				data-testid="picked-{p.id}"
+			>
+				<span class="text-sm font-bold text-stone-900">
+					<span class="mr-2 text-stone-400 tabular">{seat + 1}</span>
+					{p.name}
+					{#if templateId === 'guandan' || templateId === 'shuangsheng'}
+						<span class="ml-2 text-xs font-semibold text-stone-500">
+							{t('teamLabel', { n: teamOfSeat(seat) + 1 })}
+						</span>
+					{/if}
+				</span>
+				<button
+					type="button"
+					class="text-stone-400"
+					onclick={() => removeAt(seat)}
+					aria-label={t('cancel')}
+					data-testid="unpick-{p.id}"
+				>
+					✕
+				</button>
+			</li>
+		{/each}
+	</ol>
+</section>
+
 {#if templateId === 'uno'}
 	<section class="mb-6">
 		<div class="mb-2 flex flex-wrap items-center gap-1">
@@ -242,7 +284,7 @@
 			<select
 				bind:value={guandanSecond}
 				data-testid="guandan-second"
-				class="rounded-md border border-stone-400 bg-white px-3 py-2 text-stone-950"
+				class="rounded-md border border-stone-400 bg-white px-3 py-2 pr-10 text-stone-950"
 			>
 				<option value={2}>+2</option>
 				<option value={3}>+3</option>
@@ -253,7 +295,7 @@
 			<select
 				bind:value={guandanThird}
 				data-testid="guandan-third"
-				class="rounded-md border border-stone-400 bg-white px-3 py-2 text-stone-950"
+				class="rounded-md border border-stone-400 bg-white px-3 py-2 pr-10 text-stone-950"
 			>
 				<option value={1}>+1</option>
 				<option value={2}>+2</option>
@@ -354,7 +396,7 @@
 				<select
 					bind:value={ssCap}
 					data-testid="ss-cap"
-					class="rounded-md border border-stone-400 bg-white px-3 py-2 text-stone-950"
+					class="rounded-md border border-stone-400 bg-white px-3 py-2 pr-10 text-stone-950"
 				>
 					<option value={0}>{t('capNone')}</option>
 					<option value={160}>{t('capAt160')}</option>
@@ -488,48 +530,6 @@
 		</div>
 	</section>
 {/if}
-
-<section class="mb-6">
-	<h2 class="mb-2 text-xs font-bold tracking-widest text-stone-500 uppercase">
-		{t('players')}（{picked.length}/{template.maxPlayers}）
-	</h2>
-	<PlayerCombobox
-		placeholder={t('playerPlaceholder')}
-		onpick={(name) => void onpick(name)}
-		disabled={full}
-	/>
-	<p class="mt-2 text-xs text-stone-400">
-		{template.teams ? t('seatTeamsHint') : t('seatHint')}
-	</p>
-
-	<ol class="mt-3 space-y-2">
-		{#each picked as p, seat (p.id)}
-			<li
-				class="flex items-center justify-between rounded-md border border-stone-300 bg-stone-50 px-3 py-2"
-				data-testid="picked-{p.id}"
-			>
-				<span class="text-sm font-bold text-stone-900">
-					<span class="mr-2 text-stone-400 tabular">{seat + 1}</span>
-					{p.name}
-					{#if templateId === 'guandan' || templateId === 'shuangsheng'}
-						<span class="ml-2 text-xs font-semibold text-stone-500">
-							{t('teamLabel', { n: teamOfSeat(seat) + 1 })}
-						</span>
-					{/if}
-				</span>
-				<button
-					type="button"
-					class="text-stone-400"
-					onclick={() => removeAt(seat)}
-					aria-label={t('cancel')}
-					data-testid="unpick-{p.id}"
-				>
-					✕
-				</button>
-			</li>
-		{/each}
-	</ol>
-</section>
 
 {#if templateId === 'shuangsheng' && picked.length === 4}
 	<section class="mb-6">

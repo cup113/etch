@@ -45,8 +45,8 @@ function validateShuangsheng(game: Game, variant: ShuangshengVariant): void {
 		if (m.declarerTeam !== 0 && m.declarerTeam !== 1) {
 			bad(entry.seq, 'declarerTeam 必须是 0 或 1');
 		}
-		if (!Number.isInteger(m.defendersScore) || m.defendersScore < 0 || m.defendersScore > 200) {
-			bad(entry.seq, '闲家得分必须是 0–200 的整数');
+		if (!Number.isSafeInteger(m.defendersScore) || m.defendersScore < 0) {
+			bad(entry.seq, '闲家得分必须是非负整数');
 		}
 		if (m.declarer !== undefined) {
 			const seat = seatOf(game, m.declarer);

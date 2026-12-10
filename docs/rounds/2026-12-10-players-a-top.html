@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>变体 A · 玩家区置顶</title>
+		<style>
+			:root {
+				--ink: #0c0a09;
+				--ink2: #44403c;
+				--ink3: #78716c;
+				--line: #d6d3d1;
+				--hair: #e7e5e4;
+				--card: #fafaf9;
+				--bg: #f5f5f4;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 20px 16px 40px;
+				background: #fff;
+				color: var(--ink);
+				font-family:
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					'PingFang SC',
+					'Microsoft YaHei',
+					sans-serif;
+				line-height: 1.5;
+				-webkit-text-size-adjust: 100%;
+			}
+			.wrap {
+				max-width: 392px;
+				margin: 0 auto;
+			}
+			h1 {
+				font-size: 19px;
+				margin: 0 0 2px;
+				letter-spacing: -0.01em;
+			}
+			.lede {
+				color: var(--ink3);
+				font-size: 12.5px;
+				margin: 0 0 18px;
+			}
+			.phone {
+				position: relative;
+				width: 360px;
+				max-width: 100%;
+				height: 740px;
+				margin: 0 auto;
+				border: 1px solid var(--line);
+				border-radius: 26px;
+				background: var(--bg);
+				overflow: hidden;
+				box-shadow: 0 10px 30px rgba(12, 10, 9, 0.1);
+			}
+			.screen {
+				position: absolute;
+				inset: 0;
+				overflow: hidden;
+			}
+			.page {
+				padding: 32px 16px 24px;
+			}
+			.back {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+				color: var(--ink3);
+			}
+			.title {
+				font-size: 30px;
+				font-weight: 900;
+				letter-spacing: -0.02em;
+				line-height: 1.1;
+				margin: 8px 0 24px;
+			}
+			.field {
+				display: block;
+				width: 100%;
+				border: 1px solid #a8a29e;
+				border-radius: 6px;
+				background: var(--card);
+				padding: 8px 12px;
+				font: inherit;
+				font-size: 14px;
+				color: var(--ink);
+			}
+			.field.focus {
+				border-color: var(--ink);
+				background: #fff;
+				box-shadow: 0 0 0 1px var(--ink);
+			}
+			.mb24 {
+				margin-bottom: 24px;
+			}
+			.h {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+				color: var(--ink3);
+				margin: 0 0 8px;
+			}
+			.sugs {
+				list-style: none;
+				margin: 4px 0 0;
+				padding: 0;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--card);
+				overflow: hidden;
+			}
+			.sugs li {
+				padding: 7px 12px;
+				font-size: 14px;
+				border-top: 1px solid var(--hair);
+			}
+			.sugs li:first-child {
+				border-top: 0;
+			}
+			.hint {
+				font-size: 11px;
+				color: #a8a29e;
+				margin: 8px 0 0;
+			}
+			.pick {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--card);
+				padding: 8px 12px;
+				margin-top: 8px;
+				font-size: 14px;
+				font-weight: 700;
+			}
+			.seat {
+				color: #a8a29e;
+				margin-right: 8px;
+				font-variant-numeric: tabular-nums;
+			}
+			.pick em {
+				font-style: normal;
+				font-size: 11px;
+				font-weight: 600;
+				color: var(--ink3);
+				margin-left: 8px;
+			}
+			.x {
+				color: #a8a29e;
+				font-weight: 400;
+			}
+			.sec {
+				margin-top: 28px;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+			}
+			.chip {
+				flex: 1;
+				border: 1px solid #a8a29e;
+				border-radius: 6px;
+				background: var(--card);
+				padding: 6px 8px;
+				font-size: 14px;
+				font-weight: 600;
+				text-align: center;
+				color: var(--ink2);
+			}
+			.chip.on {
+				background: var(--ink);
+				border-color: var(--ink);
+				color: var(--card);
+			}
+			.kb {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				height: 300px;
+				background: #e7e5e4;
+				border-top: 1px solid #a8a29e;
+				padding: 26px 8px 8px;
+				z-index: 4;
+			}
+			.kb .cap {
+				position: absolute;
+				top: 7px;
+				left: 12px;
+				font-size: 10px;
+				font-weight: 700;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--ink3);
+			}
+			.kb .rows {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				height: 100%;
+			}
+			.kb .r {
+				display: flex;
+				gap: 6px;
+				flex: 1;
+			}
+			.kb .r i {
+				flex: 1;
+				background: #fff;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+			}
+			.kbline {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 300px;
+				border-top: 1px dashed #57534e;
+				z-index: 5;
+			}
+			.kbline span {
+				position: absolute;
+				right: 6px;
+				top: -19px;
+				background: #57534e;
+				color: #fafaf9;
+				font-size: 10px;
+				font-weight: 700;
+				padding: 1px 7px;
+				border-radius: 999px;
+				letter-spacing: 0.04em;
+			}
+			.order {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px;
+				font-size: 12px;
+				color: var(--ink3);
+				margin: 16px 0 0;
+			}
+			.order span {
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				padding: 2px 9px;
+				background: var(--card);
+			}
+			.order span.hot {
+				border-color: var(--ink);
+				color: var(--ink);
+				font-weight: 700;
+			}
+			.order i {
+				font-style: normal;
+				color: #a8a29e;
+			}
+			.legend {
+				margin: 16px 0 0;
+				padding: 0;
+				list-style: none;
+				font-size: 12.5px;
+				color: var(--ink2);
+			}
+			.legend li {
+				margin: 0 0 7px;
+				padding-left: 14px;
+				position: relative;
+			}
+			.legend li::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 0.62em;
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: var(--ink);
+			}
+			.note {
+				font-size: 12px;
+				color: var(--ink3);
+				margin: 14px 0 0;
+				border-top: 1px solid var(--hair);
+				padding-top: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header>
+				<h1>变体 A · 玩家区置顶</h1>
+				<p class="lede">双升开刻页 · 360×740 · 输入法已弹起（HTML 复刻，非真机截图）</p>
+			</header>
+
+			<div class="phone">
+				<div class="screen">
+					<div class="page">
+						<div class="back">‹ 返回</div>
+						<div class="title">双升</div>
+						<input class="field mb24" type="text" placeholder="石板名（可选）" />
+
+						<div class="h">玩家（1/4）</div>
+						<input class="field focus" type="text" value="老" />
+						<ul class="sugs">
+							<li>老张</li>
+							<li>老周</li>
+						</ul>
+						<p class="hint">按座位顺序添加。</p>
+						<div class="pick">
+							<span><span class="seat">1</span>李四<em>1 队</em></span
+							><span class="x">✕</span>
+						</div>
+
+						<div class="sec">
+							<div class="h">变体</div>
+							<div class="h" style="margin-top: 12px">80 分升级数</div>
+							<div class="row">
+								<div class="chip on">0 级</div>
+								<div class="chip">+1 级</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="kbline"><span>键盘顶线 · 约 300px</span></div>
+					<div class="kb">
+						<div class="cap">输入法</div>
+						<div class="rows">
+							<div class="r">
+								<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+							</div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i></div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="order">
+				<span>石板名</span><i>→</i><span class="hot">玩家</span><i>→</i><span>变体</span><i>→</i
+				><span>首庄</span><i>→</i><span>开刻</span>
+			</div>
+
+			<ul class="legend">
+				<li>输入框、联想、已选行全在键盘上方：边打边看，点联想不用先收键盘。</li>
+				<li>变体沿用上次开同模板时的设置，多数人不必往下滚；要改才滚。</li>
+				<li>首庄（4 人齐了才出现）与开刻留在最下面，改动只挪玩家这一块。</li>
+			</ul>
+
+			<p class="note">
+				六个玩法统一：通用 / 斗地主没有变体区，玩家区本来就在名字下面，顺序不变；UNO / 掼蛋 / CABO /
+				双升的玩家区从变体之后挪到之前。
+			</p>
+		</div>
+	</body>
+</html>

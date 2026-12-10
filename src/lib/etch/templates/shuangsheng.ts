@@ -1,5 +1,6 @@
 // 双升（两副牌升级）：闲家得分 → 升级数。4 人两队（座位 0-2 / 1-3），记的是级数。
-// 换算表（全部由变体参数化，刻入只输闲家得分 0–200）：
+// 换算表（全部由变体参数化，刻入只输闲家得分 —— 非负整数；200 是两副牌的牌面总分，
+// 抠底可超过 200，输入不设上限）：
 //   闲家 0–79 分：庄家胜并升 —— 0 分（大光）3 级，大光奖励开 4 级；1–39 分 2 级；40–79 分 1 级
 //   闲家 ≥80 分：闲家上台并升 N₈₀ + ⌊(分−80)/40⌋（N₈₀ = 变体 levelsAt80，0/1），
 //                受封顶档截断（160 档 = N₈₀+2，200 档 = N₈₀+3，0 = 不封顶）
@@ -29,15 +30,13 @@ import { LEVEL_CAP, LEVEL_NAMES, levelName } from './levels';
 import { teamOfSeat } from './teams';
 import type { RoundResult, Template } from './index';
 
-/** 满分：两副牌 5/10/K 共 200 分 */
-export const SHUANGSHENG_MAX_SCORE = 200;
 const TAKEOVER_SCORE = 80;
 const RUNG = 40;
 
 export interface ShuangshengInput {
 	/** 本局坐庄的人（队由座位推出） */
 	declarer: PlayerId;
-	/** 闲家得分，0–200 整数 */
+	/** 闲家得分：非负整数（200 是两副牌的牌面总分，抠底可超过 200，输入不设上限） */
 	defendersScore: number;
 	/** 回退（仅变体 allowRollback 开启时出现）：哪队被抠底、回到第几级（0 = 打 2 … 12 = 打 A） */
 	rollback?: { team: 0 | 1; toLevel: number };
@@ -116,8 +115,8 @@ export function appliedGain(
 }
 
 function assertScore(score: number): void {
-	if (!Number.isInteger(score) || score < 0 || score > SHUANGSHENG_MAX_SCORE) {
-		throw new Error(`闲家得分必须是 0–${SHUANGSHENG_MAX_SCORE} 的整数`);
+	if (!Number.isSafeInteger(score) || score < 0) {
+		throw new Error('闲家得分必须是非负整数');
 	}
 }
 

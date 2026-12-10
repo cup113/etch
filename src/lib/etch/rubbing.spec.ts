@@ -166,6 +166,46 @@ describe('拓片', () => {
 		expect(restored.entries[0].meta).toEqual(meta);
 	});
 
+	it('双升 240 分（抠底超 200）的 meta 能通过导入校验并往返保留', () => {
+		const ss = newGame({
+			templateId: 'shuangsheng',
+			variant: {
+				kind: 'shuangsheng',
+				levelsAt80: 0,
+				defenderCapScore: 0,
+				grandWinBonus: false,
+				allowRollback: false,
+				firstDeclarerTeam: 0
+			},
+			players: [
+				{ id: 'p1', name: '甲' },
+				{ id: 'p2', name: '乙' },
+				{ id: 'p3', name: '丙' },
+				{ id: 'p4', name: '丁' }
+			]
+		});
+		const meta = {
+			kind: 'shuangsheng' as const,
+			declarer: 'p1',
+			declarerTeam: 0 as const,
+			defendersScore: 240
+		};
+		const game = appendEntry(ss, {
+			id: newId(),
+			seq: nextSeq(ss),
+			ts: 1,
+			kind: 'template',
+			lines: [
+				{ playerId: 'p2', delta: 4 },
+				{ playerId: 'p4', delta: 4 }
+			],
+			note: '240→X+4',
+			meta
+		});
+		expect(() => unrub(rub(game))).not.toThrow();
+		expect(unrub(rub(game)).entries[0].meta).toEqual(meta);
+	});
+
 	it('石板名随拓片往返保留；非字符串石板名被拒', () => {
 		const g = { ...mkGame(), name: '周五晚' };
 		expect(unrub(rub(g)).name).toBe('周五晚');

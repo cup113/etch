@@ -284,6 +284,10 @@ export const dict = {
 		en: '① {first} · ② {second} · ③ {third} · ④ {last}'
 	},
 	defendersScore: { zh: '闲家得分', en: "Defenders' score" },
+	defendersScoreRequired: {
+		zh: '先填闲家得分（大光也要填 0）。',
+		en: "Enter the defenders' score — a shutout is a 0, but it must be typed."
+	},
 	previewDeclarerUp: { zh: '庄家升 {n} 级', en: 'Declarers up {n} level(s)' },
 	previewTakeover: { zh: '闲家上台，升 {n} 级', en: 'Defenders take over, up {n} level(s)' },
 	previewTakeoverNoGain: { zh: '闲家上台，只换庄', en: 'Defenders take over, no levels' },

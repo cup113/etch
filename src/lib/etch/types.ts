@@ -109,7 +109,7 @@ export interface ShuangshengEntryMeta {
 	declarerTeam: 0 | 1;
 	/** 本笔坐庄的人；旧笔没有，只能按队推导 */
 	declarer?: PlayerId;
-	/** 闲家得分（0–200） */
+	/** 闲家得分（非负整数） */
 	defendersScore: number;
 	/** 预指定：下一局坐庄的人（仅“指定”模式写入） */
 	nextDeclarer?: PlayerId;

@@ -416,4 +416,35 @@ describe('EtchPanel · 双升', () => {
 
 		await expect.element(page.getByTestId('ss-must-play-badge')).toHaveTextContent('A 必打');
 	});
+
+	it('空着闲家得分：报错且不产笔（空不能当 0）', async () => {
+		const rounds: RoundResult[] = [];
+		render(EtchPanel, { game: mkGame(SS()), onetch: (r) => rounds.push(r) });
+
+		await page.getByTestId('dealer-seat-0').click();
+		await page.getByTestId('etch-submit').click();
+
+		await expect.element(page.getByTestId('etch-error')).toHaveTextContent('先填闲家得分');
+		expect(rounds).toEqual([]);
+	});
+
+	it('抠底 240 分：不封顶 → 闲家 +4，超 200 仍可刻', async () => {
+		const rounds: RoundResult[] = [];
+		render(EtchPanel, { game: mkGame(SS()), onetch: (r) => rounds.push(r) });
+
+		await page.getByTestId('dealer-seat-0').click();
+		await page.getByTestId('defenders-score').fill('240');
+		await page.getByTestId('etch-submit').click();
+
+		expect(rounds).toEqual([
+			{
+				lines: [
+					{ playerId: 'p2', delta: 4 },
+					{ playerId: 'p4', delta: 4 }
+				],
+				note: '240→X+4',
+				meta: { kind: 'shuangsheng', declarer: 'p1', declarerTeam: 0, defendersScore: 240 }
+			}
+		]);
+	});
 });

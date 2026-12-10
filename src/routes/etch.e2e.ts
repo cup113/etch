@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 // e2e 针对构建产物（webServer: build + preview）：开刻 → 刻 → 持久 → 凿 → 拓片 → 语言 → 断网。
 
@@ -158,6 +158,22 @@ test('语言切换：中英双语即时生效', async ({ page }) => {
 test('双升：首庄可先选，刻完显示下一局庄家，刷新仍在，凿除回滚', async ({ page }) => {
 	await page.goto('/');
 	await page.getByTestId('tpl-card-shuangsheng').click();
+
+	/** 元素的布局盒；拿不到就是渲染缺失，别让断言静默跳过 */
+	const boxOf = async (locator: Locator) => {
+		const box = await locator.boundingBox();
+		if (!box) throw new Error('元素没有布局盒');
+		return box;
+	};
+	// 玩家区排在变体之前：combobox 的顶边在封顶档下拉框之上（select 按标签选，info-ss-cap 是信息图标）
+	const capSelect = page.locator('select[data-testid="ss-cap"]');
+	const playerBox = await boxOf(page.getByTestId('player-combobox'));
+	const capBox = await boxOf(capSelect);
+	expect(playerBox.y).toBeLessThan(capBox.y);
+	// 下拉框给箭头留 40px：px-3 不能盖掉 @tailwindcss/forms 的 padding-right
+	const capPaddingRight = await capSelect.evaluate((el) => getComputedStyle(el).paddingRight);
+	expect(capPaddingRight).toBe('40px');
+
 	// 默认变体：80 分升级数 0、不封顶、无大光奖励、无倒级、轮庄
 	const combo = page.getByTestId('player-combobox').locator('input');
 	for (const name of ['甲', '乙', '丙', '丁']) {

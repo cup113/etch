@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>变体 B · 保留原序 + 键盘适配</title>
+		<style>
+			:root {
+				--ink: #0c0a09;
+				--ink2: #44403c;
+				--ink3: #78716c;
+				--line: #d6d3d1;
+				--hair: #e7e5e4;
+				--card: #fafaf9;
+				--bg: #f5f5f4;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 20px 16px 40px;
+				background: #fff;
+				color: var(--ink);
+				font-family:
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					'PingFang SC',
+					'Microsoft YaHei',
+					sans-serif;
+				line-height: 1.5;
+				-webkit-text-size-adjust: 100%;
+			}
+			.wrap {
+				max-width: 392px;
+				margin: 0 auto;
+			}
+			h1 {
+				font-size: 19px;
+				margin: 0 0 2px;
+				letter-spacing: -0.01em;
+			}
+			.lede {
+				color: var(--ink3);
+				font-size: 12.5px;
+				margin: 0 0 18px;
+			}
+			.phone {
+				position: relative;
+				width: 360px;
+				max-width: 100%;
+				height: 740px;
+				margin: 0 auto;
+				border: 1px solid var(--line);
+				border-radius: 26px;
+				background: var(--bg);
+				overflow: hidden;
+				box-shadow: 0 10px 30px rgba(12, 10, 9, 0.1);
+			}
+			.screen {
+				position: absolute;
+				inset: 0;
+				overflow: hidden;
+			}
+			.page {
+				padding: 32px 16px 24px;
+				transform: translateY(-180px);
+			}
+			.back {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+				color: var(--ink3);
+			}
+			.title {
+				font-size: 30px;
+				font-weight: 900;
+				letter-spacing: -0.02em;
+				line-height: 1.1;
+				margin: 8px 0 24px;
+			}
+			.field {
+				display: block;
+				width: 100%;
+				border: 1px solid #a8a29e;
+				border-radius: 6px;
+				background: var(--card);
+				padding: 8px 12px;
+				font: inherit;
+				font-size: 14px;
+				color: var(--ink);
+			}
+			.field.focus {
+				border-color: var(--ink);
+				background: #fff;
+				box-shadow: 0 0 0 1px var(--ink);
+			}
+			.mb24 {
+				margin-bottom: 24px;
+			}
+			.h {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+				color: var(--ink3);
+				margin: 0 0 8px;
+			}
+			.h.sm {
+				margin: 0 0 4px;
+			}
+			.sec {
+				margin-bottom: 24px;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+			}
+			.vrow {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				margin-top: 12px;
+				font-size: 14px;
+				font-weight: 600;
+				color: var(--ink2);
+			}
+			.sel {
+				position: relative;
+				border: 1px solid #a8a29e;
+				border-radius: 6px;
+				background: #fff;
+				padding: 8px 40px 8px 12px;
+				font-size: 14px;
+				color: var(--ink);
+				max-width: 150px;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.sel::after {
+				content: '▾';
+				position: absolute;
+				right: 12px;
+				top: 50%;
+				transform: translateY(-50%);
+				font-size: 11px;
+				color: var(--ink3);
+			}
+			.chip {
+				flex: 1;
+				border: 1px solid #a8a29e;
+				border-radius: 6px;
+				background: var(--card);
+				padding: 6px 8px;
+				font-size: 14px;
+				font-weight: 600;
+				text-align: center;
+				color: var(--ink2);
+			}
+			.chip.on {
+				background: var(--ink);
+				border-color: var(--ink);
+				color: var(--card);
+			}
+			.hint {
+				font-size: 11px;
+				color: #a8a29e;
+				margin: 8px 0 0;
+			}
+			.combo {
+				position: relative;
+			}
+			.sugs {
+				list-style: none;
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: calc(100% + 4px);
+				margin: 0;
+				padding: 0;
+				border: 1px dashed #57534e;
+				border-radius: 6px;
+				background: var(--card);
+				overflow: hidden;
+				z-index: 3;
+				box-shadow: 0 8px 20px rgba(12, 10, 9, 0.14);
+			}
+			.sugs li {
+				padding: 7px 12px;
+				font-size: 14px;
+				border-top: 1px solid var(--hair);
+			}
+			.sugs li:first-child {
+				border-top: 0;
+			}
+			.flipnote {
+				display: none;
+			}
+			.kb {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				height: 300px;
+				background: #e7e5e4;
+				border-top: 1px solid #a8a29e;
+				padding: 26px 8px 8px;
+				z-index: 4;
+			}
+			.kb .cap {
+				position: absolute;
+				top: 7px;
+				left: 12px;
+				font-size: 10px;
+				font-weight: 700;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--ink3);
+			}
+			.kb .rows {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				height: 100%;
+			}
+			.kb .r {
+				display: flex;
+				gap: 6px;
+				flex: 1;
+			}
+			.kb .r i {
+				flex: 1;
+				background: #fff;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+			}
+			.kbline {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 300px;
+				border-top: 1px dashed #57534e;
+				z-index: 5;
+			}
+			.kbline span {
+				position: absolute;
+				right: 6px;
+				top: -19px;
+				background: #57534e;
+				color: #fafaf9;
+				font-size: 10px;
+				font-weight: 700;
+				padding: 1px 7px;
+				border-radius: 999px;
+				letter-spacing: 0.04em;
+			}
+			.order {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px;
+				font-size: 12px;
+				color: var(--ink3);
+				margin: 16px 0 0;
+			}
+			.order span {
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				padding: 2px 9px;
+				background: var(--card);
+			}
+			.order span.hot {
+				border-color: var(--ink);
+				color: var(--ink);
+				font-weight: 700;
+			}
+			.order i {
+				font-style: normal;
+				color: #a8a29e;
+			}
+			.legend {
+				margin: 16px 0 0;
+				padding: 0;
+				list-style: none;
+				font-size: 12.5px;
+				color: var(--ink2);
+			}
+			.legend li {
+				margin: 0 0 7px;
+				padding-left: 14px;
+				position: relative;
+			}
+			.legend li::before {
+				content: '';
+				position: absolute;
+				left: 0;
+				top: 0.62em;
+				width: 5px;
+				height: 5px;
+				border-radius: 50%;
+				background: var(--ink);
+			}
+			.legend li.warn::before {
+				background: #a8a29e;
+			}
+			.note {
+				font-size: 12px;
+				color: var(--ink3);
+				margin: 14px 0 0;
+				border-top: 1px solid var(--hair);
+				padding-top: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="wrap">
+			<header>
+				<h1>变体 B · 保留原序 + 键盘适配</h1>
+				<p class="lede">
+					双升开刻页 · 360×740 · 输入框聚焦后整页上滚、联想向上展开（HTML 复刻，非真机截图）
+				</p>
+			</header>
+
+			<div class="phone">
+				<div class="screen">
+					<div class="page">
+						<div class="back">‹ 返回</div>
+						<div class="title">双升</div>
+						<input class="field mb24" type="text" placeholder="石板名（可选）" />
+
+						<div class="sec">
+							<div class="h">变体</div>
+							<div class="h sm">80 分升级数</div>
+							<div class="row">
+								<div class="chip on">0 级</div>
+								<div class="chip">+1 级</div>
+							</div>
+							<div class="vrow"><span>封顶</span><span class="sel">封在 160 档</span></div>
+							<div class="vrow" style="align-items: flex-start; flex-direction: column; gap: 4px">
+								<span>必打级</span>
+								<div class="row" style="width: 100%; margin-top: 4px">
+									<div class="chip on">都不必打</div>
+									<div class="chip">A</div>
+									<div class="chip">J、A</div>
+								</div>
+							</div>
+							<div class="vrow">
+								<span>大光奖励</span><span class="sel" style="padding: 2px 8px">☑</span>
+							</div>
+							<div class="vrow">
+								<span>允许倒级</span><span class="sel" style="padding: 2px 8px">☐</span>
+							</div>
+						</div>
+
+						<div>
+							<div class="h">玩家（1/4）</div>
+							<div class="combo">
+								<ul class="sugs">
+									<li>老张</li>
+									<li>老周</li>
+								</ul>
+								<div class="flipnote">↑ 向上展开</div>
+								<input class="field focus" type="text" value="老" />
+							</div>
+							<p class="hint">按座位顺序添加。</p>
+						</div>
+					</div>
+
+					<div class="kbline"><span>键盘顶线 · 约 300px</span></div>
+					<div class="kb">
+						<div class="cap">输入法</div>
+						<div class="rows">
+							<div class="r">
+								<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+							</div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+							<div class="r"><i></i><i></i><i></i><i></i><i></i></div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="order">
+				<span>石板名</span><i>→</i><span>变体</span><i>→</i><span class="hot">玩家</span><i>→</i
+				><span>首庄</span><i>→</i><span>开刻</span>
+			</div>
+
+			<ul class="legend">
+				<li>聚焦玩家输入 → 整页上滚（示意 180px），输入框压在键盘顶线上方。</li>
+				<li>
+					联想列表改成向上展开，两条都点得到；展开时会盖住上面的内容（这里盖住「大光奖励」与玩家标题），点一下即收。
+				</li>
+				<li class="warn">
+					代价：每页要加键盘监听（visualViewport / innerHeight）与滚动补偿，Android WebView
+					与浏览器的时机不同，容易时灵时不灵。
+				</li>
+				<li class="warn">
+					变体与玩家挤在同一屏：改规则时要先把键盘收掉，原始「下面没留空间」的观感没变。
+				</li>
+			</ul>
+
+			<p class="note">
+				布局一行不动：石板名 → 变体 → 玩家 → 首庄 → 开刻。示例里「封在 160 档」那个下拉，就是第 3
+				个问题 （箭头压字）修好后该有的样子：右侧留出箭头位，文字不再压上去。
+			</p>
+		</div>
+	</body>
+</html>

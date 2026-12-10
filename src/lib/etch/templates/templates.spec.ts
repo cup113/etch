@@ -336,6 +336,10 @@ describe('双升：分数换算', () => {
 		expect(gainOf(200, V({ defenderCapScore: 160 }))).toBe(2);
 		expect(gainOf(200, V({ defenderCapScore: 160, levelsAt80: 1 }))).toBe(3);
 		expect(gainOf(200, V({ defenderCapScore: 200, levelsAt80: 1 }))).toBe(4);
+		// 抠底可超过 200：输入不设上限，只是换算继续沿阶梯走、仍受封顶档截断
+		expect(gainOf(240)).toBe(4);
+		expect(gainOf(240, V({ defenderCapScore: 160 }))).toBe(2);
+		expect(gainOf(240, V({ defenderCapScore: 200 }))).toBe(3);
 	});
 
 	it('闲家上台换算给闲家队（庄家的对方），庄家胜给庄家队；80 分 0 级仍成笔', () => {
@@ -357,6 +361,19 @@ describe('双升：分数换算', () => {
 			{ playerId: 'p3', delta: 0 }
 		]);
 		expect(zero.note).toBe('80→X+0');
+		// 抠底超过 200 也是上台笔：不封顶的缺省变体升 4 级
+		const beyond = shuangshengRound({ declarer: 'p1', defendersScore: 240 }, P4, V(), L0);
+		expect(beyond.lines).toEqual([
+			{ playerId: 'p2', delta: 4 },
+			{ playerId: 'p4', delta: 4 }
+		]);
+		expect(beyond.note).toBe('240→X+4');
+		expect(beyond.meta).toEqual({
+			kind: 'shuangsheng',
+			declarer: 'p1',
+			declarerTeam: 0,
+			defendersScore: 240
+		});
 	});
 
 	it('回退：目标级差值并入同笔；变体未允许时拒绝', () => {
@@ -392,8 +409,8 @@ describe('双升：分数换算', () => {
 		).toThrow(/倒级/);
 	});
 
-	it('分数越界 / 非整数拒绝；庄家必须在石板上', () => {
-		for (const bad of [-1, 201, 1.5]) {
+	it('负数 / 非整数拒绝；庄家必须在石板上', () => {
+		for (const bad of [-1, 1.5]) {
 			expect(() =>
 				shuangshengRound({ declarer: 'p1', defendersScore: bad }, P4, V(), L0)
 			).toThrow();

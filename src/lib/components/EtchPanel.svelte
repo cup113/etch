@@ -22,7 +22,6 @@
 		otherTeam,
 		shuangshengRound,
 		teamLevelsOf,
-		SHUANGSHENG_MAX_SCORE,
 		type GatedGain
 	} from '../etch/templates/shuangsheng';
 	import { teamOfSeat } from '../etch/templates/teams';
@@ -279,7 +278,7 @@
 		const raw = asText(defendersScore);
 		if (raw === '') return null;
 		const n = Number(raw);
-		if (!Number.isInteger(n) || n < 0 || n > SHUANGSHENG_MAX_SCORE) return null;
+		if (!Number.isSafeInteger(n) || n < 0) return null;
 		const defendersWin = n >= 80;
 		const winnerTeam =
 			ssDeclarerTeam === null ? null : defendersWin ? otherTeam(ssDeclarerTeam) : ssDeclarerTeam;
@@ -306,11 +305,16 @@
 	function submitShuangsheng(): void {
 		if (game.variant.kind !== 'shuangsheng') return;
 		if (!ssDealer) return fail(t('pickDeclarer'));
+		// 空输入不能当 0：大光也要把 0 打进去（抠底可超 200，所以只有下限没有上限）
+		const raw = asText(defendersScore);
+		if (raw === '') return fail(t('defendersScoreRequired'));
+		const score = Number(raw);
+		if (!Number.isSafeInteger(score) || score < 0) return fail(t('checkInput'));
 		try {
 			const round = shuangshengRound(
 				{
 					declarer: ssDealer,
-					defendersScore: Number(asText(defendersScore)),
+					defendersScore: score,
 					rollback: rollbackOn ? { team: rollbackTeam, toLevel: rollbackLevel } : undefined,
 					nextDeclarer: ssFlow === 'designate' ? (nextPick ?? undefined) : undefined
 				},
@@ -640,7 +644,6 @@
 					type="number"
 					inputmode="numeric"
 					min="0"
-					max={SHUANGSHENG_MAX_SCORE}
 					bind:value={defendersScore}
 					data-testid="defenders-score"
 					class="w-full rounded-md border border-stone-400 bg-white px-3 py-2 text-right text-stone-950 tabular
@@ -693,7 +696,7 @@
 								<select
 									bind:value={rollbackLevel}
 									data-testid="rollback-level"
-									class="rounded-md border border-stone-400 bg-white px-3 py-2 text-stone-950"
+									class="rounded-md border border-stone-400 bg-white px-3 py-2 pr-10 text-stone-950"
 								>
 									{#each LEVEL_NAMES as name, idx (name)}
 										<option value={idx}>{name}</option>
